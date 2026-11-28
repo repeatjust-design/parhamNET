@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+windows/build/
+windows/dist/
+windows/*.spec
+android/.gradle/
+android/local.properties
+android/**/build/
+.idea/
+.DS_Store

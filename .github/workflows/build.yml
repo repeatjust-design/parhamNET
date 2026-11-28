@@ -1,0 +1,48 @@
+name: Build ProxyHunter
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    branches: ["main", "master"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install and build EXE
+        working-directory: windows
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pyinstaller --noconfirm --clean --onefile --windowed --name ProxyHunter app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ProxyHunter-Windows
+          path: windows/dist/ProxyHunter.exe
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build APK
+        working-directory: android
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ProxyHunter-Android
+          path: android/app/build/outputs/apk/debug/app-debug.apk
